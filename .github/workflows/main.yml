@@ -17,8 +17,9 @@ jobs:
 
       - name: Compile Objective-C with Metal
         run: |
-          clang -fobjc-arc -framework Foundation -framework Metal -framework CoreGraphics main.m -o metal_app
-
+          # clang -fobjc-arc -framework Foundation -framework Metal -framework CoreGraphics main.m -o metal_app
+            clang -arch x86_64 -arch arm64 -o MyMetal.app/Contents/MacOS/MyMetal MathLibrary.m Window.m -framework Cocoa -framework MetalKit -framework Metal
+      
       - name: Run binary (Optional)
         run: ./metal_app
 
