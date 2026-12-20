@@ -199,11 +199,13 @@ int main(int argc, const char* argv[])
 	
 	matrix_float4x4 perspectiveProjectionMatrix;
 	
-	id<MTLBuffer> metalBuffer_position;
+	id<MTLBuffer> metalBuffer_position_triangle;
 	
-	id<MTLBuffer> metalBuffer_mvpUniform;
+	id<MTLBuffer> metalBuffer_mvpUniform_triangle;
 	
-	id<MTLBuffer> metalBuffer_color;
+	id<MTLBuffer> metalBuffer_position_rectangle;
+	
+	id<MTLBuffer> metalBuffer_mvpUniform_rectangle;
 
 }
 
@@ -278,15 +280,8 @@ int main(int argc, const char* argv[])
 		
 	"};\n"
 	
-	"struct Vertex\n"
-	"{\n"
-		"float4 position [[position]]; \n"
-		"float4 color;\n"
-	"};\n"
-		
-	
 	// vertex shader
-	"vertex Vertex vertex_main(const device packed_float3 *vertices [[buffer(0)]], const device packed_float3 *colors [[buffer(1)]], constant Uniform *uniform [[buffer(2)]], unsigned int vertexID [[vertex_id]])\n"
+	"vertex float4 vertex_main(const device packed_float3 *vertices [[buffer(0)]], constant Uniform *uniform [[buffer(1)]], unsigned int vertexID [[vertex_id]])\n"
 	// vertex --> shader type
 	// float4 --> return type
 	// vertex_main --> main method of vertex
@@ -294,19 +289,13 @@ int main(int argc, const char* argv[])
 	// attribute cha square bracket not an array, buffer(0) mhanje 1st parameter, buffer mhnun yetoy  
 	// 2nd --> const Uniform - const aapla Uniform structure type, buffer mhnun yetoy 2nd parameter
 	"{\n"
-	
-		"Vertex output;\n"
-		
-		"output.position = uniform -> modelViewProjectionMatrix * float4(float3(vertices[vertexID]), 1.0);\n"
-		"output.color = float4(float3(colors[vertexID]), 1.0);\n"
-		
-		"return(output);\n"
+		"float4 position = uniform -> modelViewProjectionMatrix * float4(float3(vertices[vertexID]), 1.0);\n"
+		"return(position);\n"
 	"}\n"
 	// fragment shader
-	"fragment float4 fragment_main(Vertex input [[stage_in]])\n"
-	// stage_in --> Vertex shader cha output in mhnun gheto ahe
+	"fragment float4 fragment_main(void)\n"
 	"{\n"
-		"float4 color = input.color;\n"
+		"float4 color = float4(1.0, 1.0, 1.0, 1.0);\n"
 		"return(color);\n"
 		
 	"}\n";
@@ -411,6 +400,52 @@ int main(int argc, const char* argv[])
 		return;
 	}
 	
+	// triangle
+	
+	// declare position array 
+	
+	const float trianglePositions [] = { 0.0f, 1.0f, 0.0f,
+										-1.0f, -1.0f, 0.0f,
+										1.0f, -1.0f, 0.0f};
+	
+	
+	// create metal buffer for above position array
+	
+	metalBuffer_position_triangle = [metalDevice newBufferWithBytes : trianglePositions length : sizeof(trianglePositions) options : MTLResourceCPUCacheModeDefaultCache];
+	
+	// CacheMode konta DefaultCache
+	
+	if (metalBuffer_position_triangle == nil)
+	{
+		fprintf(gpFILE, "initMetal() --> failed to create position buffer for triangle\n");
+		
+	}else
+	{
+		fprintf(gpFILE, "initMetal() --> success with  creating position buffer for triangle\n");
+		
+	}
+	
+	
+	
+	// create metal buffer for above uniform array
+	
+	metalBuffer_mvpUniform_triangle = [metalDevice newBufferWithLength : sizeof(MVPUniform) options : 0];
+	
+	// CacheMode konta DefaultCache
+	
+	if (metalBuffer_mvpUniform_triangle == nil)
+	{
+		fprintf(gpFILE, "initMetal() --> failed to create uniform buffer for triangle\n");
+		
+	}else
+	{
+		fprintf(gpFILE, "initMetal() --> success with  creating uniform buffer for triangle\n");
+		
+	}
+	
+	// rectangle
+	
+	
 	// declare position array 
 	
 	const float rectanglePositions [] = { 
@@ -424,72 +459,46 @@ int main(int argc, const char* argv[])
 										-1.0f, 1.0f, 0.0f,	// left top
 										-1.0f, -1.0f, 0.0	// left bottom
 										};
-										
-	const float rectangleColor [] = { 0.0f, 0.0f, 1.0f,	
-									0.0f, 0.0f, 1.0f,	
-									0.0f, 0.0f, 1.0f,
-									
-									0.0f, 0.0f, 1.0f,	
-									0.0f, 0.0f, 1.0f,	
-									0.0f, 0.0f, 1.0f									
-									};
-	
 	
 	
 	// create metal buffer for above position array
 	
-	metalBuffer_position = [metalDevice newBufferWithBytes : rectanglePositions length : sizeof(rectanglePositions) options : MTLResourceCPUCacheModeDefaultCache];
+	metalBuffer_position_rectangle = [metalDevice newBufferWithBytes : rectanglePositions length : sizeof(rectanglePositions) options : MTLResourceCPUCacheModeDefaultCache];
 	
 	// CacheMode konta DefaultCache
 	
-	if (metalBuffer_position == nil)
+	if (metalBuffer_position_rectangle == nil)
 	{
-		fprintf(gpFILE, "initMetal() --> failed to create position buffer\n");
+		fprintf(gpFILE, "initMetal() --> failed to create position buffer for rectangle\n");
 		
 	}else
 	{
-		fprintf(gpFILE, "initMetal() --> success with  creating position buffer\n");
+		fprintf(gpFILE, "initMetal() --> success with  creating position buffer for rectangle\n");
 		
 	}
 	
-	// create metal buffer for above color array
-	
-	metalBuffer_color = [metalDevice newBufferWithBytes : rectangleColor length : sizeof(rectangleColor) options : MTLResourceCPUCacheModeDefaultCache];
-	
-	// CacheMode konta DefaultCache
-	
-	if (metalBuffer_color == nil)
-	{
-		fprintf(gpFILE, "initMetal() --> failed to create color buffer\n");
-		
-	}else
-	{
-		fprintf(gpFILE, "initMetal() --> success with  creating color buffer\n");
-		
-	}
 	
 	
 	// create metal buffer for above uniform array
 	
-	metalBuffer_mvpUniform = [metalDevice newBufferWithLength : sizeof(MVPUniform) options : 0];
+	metalBuffer_mvpUniform_rectangle = [metalDevice newBufferWithLength : sizeof(MVPUniform) options : 0];
 	
 	// CacheMode konta DefaultCache
 	
-	if (metalBuffer_mvpUniform == nil)
+	if (metalBuffer_mvpUniform_rectangle == nil)
 	{
-		fprintf(gpFILE, "initMetal() --> failed to create uniform buffer\n");
+		fprintf(gpFILE, "initMetal() --> failed to create uniform buffer for rectangle\n");
 		
 	}else
 	{
-		fprintf(gpFILE, "initMetal() --> success with  creating uniform buffer\n");
+		fprintf(gpFILE, "initMetal() --> success with  creating uniform buffer for rectangle\n");
 		
 	}
 	
 	
-	
 	// set clearColor
 	
-	metalClearColor = MTLClearColorMake(0.0, 0.0, 0.0, 1.0);
+	metalClearColor = MTLClearColorMake(0.0, 0.0, 1.0, 1.0);
 	
 	
     
@@ -628,11 +637,10 @@ int main(int argc, const char* argv[])
 	
 	// translation vector
 	
-	vector_float3 translation_vector = {0.0f, 0.0f, -3.0f};
+	vector_float3 translation_vector_triangle = {-1.5f, 0.0f, -3.0f};
+	vector_float3 translation_vector_rectangle = {1.5f, 0.0f, -3.0f};
 	
-	// do the translation
 	
-	modelViewMatrix = translation(translation_vector);
 	
 	
 	
@@ -659,9 +667,6 @@ int main(int argc, const char* argv[])
 	
 	id<MTLCommandBuffer>metalCommandBuffer = [metalCommandQueue commandBuffer];
 	
-	
-	
-	
 	// create metal command encoder from above metal command buffer
 	
 	id<MTLRenderCommandEncoder> metalRenderCommandEncoder = [metalCommandBuffer renderCommandEncoderWithDescriptor : metalRenderpassDescriptor];
@@ -674,38 +679,70 @@ int main(int argc, const char* argv[])
 	
 	[metalRenderCommandEncoder setRenderPipelineState : metalRenderPipelineState];
 	
-	// set triangle winding order
-    [metalRenderCommandEncoder setFrontFacingWinding : MTLWindingCounterClockwise];
+	// triangle
 	
 	// tranformations
+	
+	// do the translation
+	
+	modelViewMatrix = translation(translation_vector_triangle);
 	
 	modelViewProjectionMatrix = matrix_multiply(perspectiveProjectionMatrix, modelViewMatrix);
 	
 	// send this modelViewProjectionMatrix to the shader
 	
-	MVPUniform *mvp_uniform = [metalBuffer_mvpUniform contents];
+	MVPUniform *mvp_uniform = [metalBuffer_mvpUniform_triangle contents];
 	// contents method ek pointer return karte to apan catch kela ahe mvp_uniform madhe 
 	
 	mvp_uniform -> modelViewProjectionMatrix = modelViewProjectionMatrix;
 	
 	// set position buffer 
 	
-	[metalRenderCommandEncoder setVertexBuffer : metalBuffer_position offset : 0 atIndex : 0];
-	
-	// set color buffer 
-	
-	[metalRenderCommandEncoder setVertexBuffer : metalBuffer_color offset : 0 atIndex : 1];
-	
+	[metalRenderCommandEncoder setVertexBuffer : metalBuffer_position_triangle offset : 0 atIndex : 0];
 	
 	// set MVPUniform buffer
 	
-	[metalRenderCommandEncoder setVertexBuffer : metalBuffer_mvpUniform offset : 0 atIndex : 2];
+	[metalRenderCommandEncoder setVertexBuffer : metalBuffer_mvpUniform_triangle offset : 0 atIndex : 1];
+	
+	// draw the geometry
+	
+	[metalRenderCommandEncoder drawPrimitives : MTLPrimitiveTypeTriangle vertexStart : 0 vertexCount : 3 instanceCount : 1 ];
+	
+	
+	// rectangle
+	
+	// set triangle winding order
+    [metalRenderCommandEncoder setFrontFacingWinding : MTLWindingCounterClockwise];
+	
+	// tranformations
+	
+	// do the translation
+	
+	modelViewMatrix = translation(translation_vector_rectangle);
+	
+	modelViewProjectionMatrix = matrix_multiply(perspectiveProjectionMatrix, modelViewMatrix);
+	
+	// send this modelViewProjectionMatrix to the shader
+	
+	mvp_uniform = [metalBuffer_mvpUniform_rectangle contents];
+	// contents method ek pointer return karte to apan catch kela ahe mvp_uniform madhe 
+	
+	mvp_uniform -> modelViewProjectionMatrix = modelViewProjectionMatrix;
+	
+	// set position buffer 
+	
+	[metalRenderCommandEncoder setVertexBuffer : metalBuffer_position_rectangle offset : 0 atIndex : 0];
+	
+	// set MVPUniform buffer
+	
+	[metalRenderCommandEncoder setVertexBuffer : metalBuffer_mvpUniform_rectangle offset : 0 atIndex : 1];
 	
 	// draw the geometry
 	
 	[metalRenderCommandEncoder drawPrimitives : MTLPrimitiveTypeTriangle vertexStart : 0 vertexCount : 3 instanceCount : 1 ];
 	
 	[metalRenderCommandEncoder drawPrimitives : MTLPrimitiveTypeTriangle vertexStart : 3 vertexCount : 3 instanceCount : 1 ];
+	
 	
 	
 	
@@ -775,23 +812,32 @@ int main(int argc, const char* argv[])
 {
 	
 	// code
-	if (metalBuffer_mvpUniform)
-	{
-		[metalBuffer_mvpUniform release];
-		metalBuffer_mvpUniform = nil;
-	}
 	
-	if (metalBuffer_color)
+	if (metalBuffer_mvpUniform_rectangle)
 	{
-		[metalBuffer_color release];
-		metalBuffer_color = nil;
+		[metalBuffer_mvpUniform_rectangle release];
+		metalBuffer_mvpUniform_rectangle = nil;
 	}
 	
 	
-	if (metalBuffer_position)
+	if (metalBuffer_position_rectangle)
 	{
-		[metalBuffer_position release];
-		metalBuffer_position = nil;
+		[metalBuffer_position_rectangle release];
+		metalBuffer_position_rectangle = nil;
+	}
+	
+	
+	if (metalBuffer_mvpUniform_triangle)
+	{
+		[metalBuffer_mvpUniform_triangle release];
+		metalBuffer_mvpUniform_triangle = nil;
+	}
+	
+	
+	if (metalBuffer_position_triangle)
+	{
+		[metalBuffer_position_triangle release];
+		metalBuffer_position_triangle = nil;
 	}
 	
 	if (metalRenderPipelineState)
