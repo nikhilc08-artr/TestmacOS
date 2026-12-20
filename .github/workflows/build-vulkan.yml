@@ -1,0 +1,75 @@
+name: Build & Run macOS Vulkan
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install LunarG Vulkan SDK
+        uses: humbletim/install-vulkan-sdk@v1.2
+        with:
+          cache: true
+
+      - name: Create App Bundle & Bundle Vulkan Frameworks
+        run: |
+          rm -rf VK.app
+          mkdir -p VK.app/Contents/MacOS
+          mkdir -p VK.app/Contents/Frameworks
+          mkdir -p VK.app/Contents/Resources/vulkan/icd.d
+
+          # Copy Vulkan and MoltenVK frameworks into VK.app so it is self-contained
+          cp -R "$VULKAN_SDK/Frameworks/vulkan.framework" VK.app/Contents/Frameworks/
+          if [ -d "$VULKAN_SDK/Frameworks/MoltenVK.framework" ]; then
+            cp -R "$VULKAN_SDK/Frameworks/MoltenVK.framework" VK.app/Contents/Frameworks/
+          fi
+
+          # Copy MoltenVK ICD manifest
+          if [ -f "$VULKAN_SDK/share/vulkan/icd.d/MoltenVK_icd.json" ]; then
+            cp "$VULKAN_SDK/share/vulkan/icd.d/MoltenVK_icd.json" VK.app/Contents/Resources/vulkan/icd.d/
+          fi
+
+      - name: Compile VK.mm
+        run: |
+          clang++ -Wno-deprecated-declarations \
+            -arch x86_64 -arch arm64 \
+            -I"$VULKAN_SDK/include" \
+            -L"$VULKAN_SDK/lib" \
+            -F"$VULKAN_SDK/Frameworks" \
+            -Wl,-rpath,@executable_path/../Frameworks \
+            02-macOSVulkan/VK.mm \
+            -framework Foundation \
+            -framework Cocoa \
+            -framework QuartzCore \
+            -framework vulkan \
+            -o VK.app/Contents/MacOS/VK
+
+      - name: Run VK.app and Capture Screenshot
+        run: |
+          # Launch the app in the background
+          ./VK.app/Contents/MacOS/VK &
+          APP_PID=$!
+
+          # Wait 4 seconds for the window and Vulkan swapchain to render
+          sleep 4
+
+          # Capture the screen to output.png
+          screencapture -x output.png
+
+          # Close the app cleanly
+          kill $APP_PID || true
+
+      - name: Upload Built App & Screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: VK-macOS-Build-And-Screenshot
+          path: |
+            VK.app
+            output.png
