@@ -61,23 +61,10 @@ jobs:
           sed -i '' 's|"library_path": *"[^"]*"|"library_path": "../../../Frameworks/libMoltenVK.dylib"|g' \
             VK.app/Contents/Resources/vulkan/icd.d/MoltenVK_icd.json
 
-            - name: Compile VK.mm
+      - name: Compile VK.mm
         run: |
-          mkdir -p shim_include/MoltenVK
-          MVK_HEADER=$(find "$VULKAN_SDK_ROOT" -name "mvk_vulkan.h" | head -n 1)
-
-          if [ -n "$MVK_HEADER" ]; then
-            MVK_INC_DIR=$(dirname "$(dirname "$MVK_HEADER")")
-            echo "Found MoltenVK include path: $MVK_INC_DIR"
-          else
-            echo "mvk_vulkan.h not present in SDK 1.4+; creating compatibility shim..."
-            cat << 'EOF' > shim_include/MoltenVK/mvk_vulkan.h
-          #pragma once
-          #include <vulkan/vulkan.h>
-          #include <vulkan/vulkan_metal.h>
-          EOF
-            MVK_INC_DIR="$PWD/shim_include"
-          fi
+          MVK_INC_DIR=$(find "$VULKAN_SDK_ROOT" -name "mvk_vulkan.h" | head -n 1 | xargs dirname | xargs dirname)
+          echo "Found MoltenVK include path: $MVK_INC_DIR"
 
           clang++ -Wno-deprecated-declarations \
             -arch x86_64 -arch arm64 \
@@ -91,7 +78,6 @@ jobs:
             -framework QuartzCore \
             -lvulkan \
             -o VK.app/Contents/MacOS/VK
-
 
       - name: Run VK.app and Capture Screenshot
         run: |
