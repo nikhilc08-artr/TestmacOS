@@ -635,7 +635,7 @@ int main(int argc, const char* argv[])
 	[metalRenderCommandEncoder setRenderPipelineState : metalRenderPipelineState];
 	
 	// set triangle winding order
-	[metalRenderCommandEncoder setFrontFacingWinding : MTLWindingCountClockwise]; 
+	[metalRenderCommandEncoder setFrontFacingWinding : MTLWindingCounterClockwise]; 
 	
 	// tranformations
 	
