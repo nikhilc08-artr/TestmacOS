@@ -203,9 +203,15 @@ int main(int argc, const char* argv[])
 	
 	id<MTLBuffer> metalBuffer_mvpUniform_triangle;
 	
+	id<MTLBuffer> metalBuffer_color_triangle;
+	
 	id<MTLBuffer> metalBuffer_position_rectangle;
 	
 	id<MTLBuffer> metalBuffer_mvpUniform_rectangle;
+	
+	id<MTLBuffer> metalBuffer_color_rectangle;
+	
+	
 
 }
 
@@ -408,6 +414,11 @@ int main(int argc, const char* argv[])
 										-1.0f, -1.0f, 0.0f,
 										1.0f, -1.0f, 0.0f};
 	
+	const float triangleColor [] = { 1.0f, 0.0f, 0.0f,	// Red
+									0.0f, 1.0f, 0.0f,	// Green
+									0.0f, 0.0f, 1.0f	// Blue
+									};
+	
 	
 	// create metal buffer for above position array
 	
@@ -425,6 +436,22 @@ int main(int argc, const char* argv[])
 		
 	}
 	
+	
+	// create metal buffer for above color array
+	
+	metalBuffer_color_triangle = [metalDevice newBufferWithBytes : triangleColor length : sizeof(triangleColor) options : MTLResourceCPUCacheModeDefaultCache];
+	
+	// CacheMode konta DefaultCache
+	
+	if (metalBuffer_color_triangle == nil)
+	{
+		fprintf(gpFILE, "initMetal() --> failed to create color buffer for triangle\n");
+		
+	}else
+	{
+		fprintf(gpFILE, "initMetal() --> success with  creating color buffer for triangle\n");
+		
+	}
 	
 	
 	// create metal buffer for above uniform array
@@ -460,6 +487,16 @@ int main(int argc, const char* argv[])
 										-1.0f, -1.0f, 0.0	// left bottom
 										};
 	
+	const float rectangleColor [] = { 0.0f, 0.0f, 1.0f,	
+									0.0f, 0.0f, 1.0f,	
+									0.0f, 0.0f, 1.0f,
+									
+									0.0f, 0.0f, 1.0f,	
+									0.0f, 0.0f, 1.0f,	
+									0.0f, 0.0f, 1.0f									
+									};
+	
+	
 	
 	// create metal buffer for above position array
 	
@@ -477,6 +514,21 @@ int main(int argc, const char* argv[])
 		
 	}
 	
+	// create metal buffer for above color array
+	
+	metalBuffer_color_rectangle = [metalDevice newBufferWithBytes : rectangleColor length : sizeof(rectangleColor) options : MTLResourceCPUCacheModeDefaultCache];
+	
+	// CacheMode konta DefaultCache
+	
+	if (metalBuffer_color_rectangle == nil)
+	{
+		fprintf(gpFILE, "initMetal() --> failed to create color buffer for rectangle\n");
+		
+	}else
+	{
+		fprintf(gpFILE, "initMetal() --> success with  creating color buffer for rectangle\n");
+		
+	}
 	
 	
 	// create metal buffer for above uniform array
@@ -700,9 +752,15 @@ int main(int argc, const char* argv[])
 	
 	[metalRenderCommandEncoder setVertexBuffer : metalBuffer_position_triangle offset : 0 atIndex : 0];
 	
+	
+	// set color buffer 
+	
+	[metalRenderCommandEncoder setVertexBuffer : metalBuffer_color_triangle offset : 0 atIndex : 1];
+	
+	
 	// set MVPUniform buffer
 	
-	[metalRenderCommandEncoder setVertexBuffer : metalBuffer_mvpUniform_triangle offset : 0 atIndex : 1];
+	[metalRenderCommandEncoder setVertexBuffer : metalBuffer_mvpUniform_triangle offset : 0 atIndex : 2];
 	
 	// draw the geometry
 	
@@ -733,9 +791,14 @@ int main(int argc, const char* argv[])
 	
 	[metalRenderCommandEncoder setVertexBuffer : metalBuffer_position_rectangle offset : 0 atIndex : 0];
 	
+	// set color buffer 
+	
+	[metalRenderCommandEncoder setVertexBuffer : metalBuffer_color_rectangle offset : 0 atIndex : 1];
+	
+	
 	// set MVPUniform buffer
 	
-	[metalRenderCommandEncoder setVertexBuffer : metalBuffer_mvpUniform_rectangle offset : 0 atIndex : 1];
+	[metalRenderCommandEncoder setVertexBuffer : metalBuffer_mvpUniform_rectangle offset : 0 atIndex : 2];
 	
 	// draw the geometry
 	
@@ -819,6 +882,12 @@ int main(int argc, const char* argv[])
 		metalBuffer_mvpUniform_rectangle = nil;
 	}
 	
+	if (metalBuffer_color_rectangle)
+	{
+		[metalBuffer_color_rectangle release];
+		metalBuffer_color_rectangle = nil;
+	}
+	
 	
 	if (metalBuffer_position_rectangle)
 	{
@@ -831,6 +900,12 @@ int main(int argc, const char* argv[])
 	{
 		[metalBuffer_mvpUniform_triangle release];
 		metalBuffer_mvpUniform_triangle = nil;
+	}
+	
+	if (metalBuffer_color_triangle)
+	{
+		[metalBuffer_color_triangle release];
+		metalBuffer_color_triangle = nil;
 	}
 	
 	
