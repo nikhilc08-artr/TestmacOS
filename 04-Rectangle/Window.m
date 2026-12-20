@@ -203,7 +203,7 @@ int main(int argc, const char* argv[])
 	
 	id<MTLBuffer> metalBuffer_mvpUniform;
 	
-	float angle;
+	id<MTLBuffer> metalBuffer_color;
 
 }
 
@@ -278,8 +278,15 @@ int main(int argc, const char* argv[])
 		
 	"};\n"
 	
+	"struct Vertex\n"
+	"{\n"
+		"float4 position [[position]]; \n"
+		"float4 color;\n"
+	"};\n"
+		
+	
 	// vertex shader
-	"vertex float4 vertex_main(const device packed_float3 *vertices [[buffer(0)]], constant Uniform *uniform [[buffer(1)]], unsigned int vertexID [[vertex_id]])\n"
+	"vertex Vertex vertex_main(const device packed_float3 *vertices [[buffer(0)]], const device packed_float3 *colors [[buffer(1)]], constant Uniform *uniform [[buffer(2)]], unsigned int vertexID [[vertex_id]])\n"
 	// vertex --> shader type
 	// float4 --> return type
 	// vertex_main --> main method of vertex
@@ -287,13 +294,19 @@ int main(int argc, const char* argv[])
 	// attribute cha square bracket not an array, buffer(0) mhanje 1st parameter, buffer mhnun yetoy  
 	// 2nd --> const Uniform - const aapla Uniform structure type, buffer mhnun yetoy 2nd parameter
 	"{\n"
-		"float4 position = uniform -> modelViewProjectionMatrix * float4(float3(vertices[vertexID]), 1.0);\n"
-		"return(position);\n"
+	
+		"Vertex output;\n"
+		
+		"output.position = uniform -> modelViewProjectionMatrix * float4(float3(vertices[vertexID]), 1.0);\n"
+		"output.color = float4(float3(colors[vertexID]), 1.0);\n"
+		
+		"return(output);\n"
 	"}\n"
 	// fragment shader
-	"fragment float4 fragment_main(void)\n"
+	"fragment float4 fragment_main(Vertex input [[stage_in]])\n"
+	// stage_in --> Vertex shader cha output in mhnun gheto ahe
 	"{\n"
-		"float4 color = float4(1.0, 1.0, 1.0, 1.0);\n"
+		"float4 color = input.color;\n"
 		"return(color);\n"
 		
 	"}\n";
@@ -411,6 +424,16 @@ int main(int argc, const char* argv[])
 										-1.0f, 1.0f, 0.0f,	// left top
 										-1.0f, -1.0f, 0.0	// left bottom
 										};
+										
+	const float rectangleColor [] = { 0.0f, 0.0f, 1.0f,	
+									0.0f, 0.0f, 1.0f,	
+									0.0f, 0.0f, 1.0f,
+									
+									0.0f, 0.0f, 1.0f,	
+									0.0f, 0.0f, 1.0f,	
+									0.0f, 0.0f, 1.0f									
+									};
+	
 	
 	
 	// create metal buffer for above position array
@@ -429,6 +452,21 @@ int main(int argc, const char* argv[])
 		
 	}
 	
+	// create metal buffer for above color array
+	
+	metalBuffer_color = [metalDevice newBufferWithBytes : rectangleColor length : sizeof(rectangleColor) options : MTLResourceCPUCacheModeDefaultCache];
+	
+	// CacheMode konta DefaultCache
+	
+	if (metalBuffer_color == nil)
+	{
+		fprintf(gpFILE, "initMetal() --> failed to create color buffer\n");
+		
+	}else
+	{
+		fprintf(gpFILE, "initMetal() --> success with  creating color buffer\n");
+		
+	}
 	
 	
 	// create metal buffer for above uniform array
@@ -451,7 +489,7 @@ int main(int argc, const char* argv[])
 	
 	// set clearColor
 	
-	metalClearColor = MTLClearColorMake(0.0, 0.0, 1.0, 1.0);
+	metalClearColor = MTLClearColorMake(0.0, 0.0, 0.0, 1.0);
 	
 	
     
@@ -590,17 +628,12 @@ int main(int argc, const char* argv[])
 	
 	// translation vector
 	
-	vector_float3 translation_vector = {0.0f, 0.0f, -5.0f};
+	vector_float3 translation_vector = {0.0f, 0.0f, -3.0f};
 	
 	// do the translation
 	
-	matrix_float4x4 translationMatrix = translation(translation_vector);
+	modelViewMatrix = translation(translation_vector);
 	
-	vector_float3 rotation_vector = {0.0f, 1.0f, 0.0f};		// y rotation
-	
-	matrix_float4x4 rotationMatrix = rotation(angle, rotation_vector);
-
-	modelViewMatrix = matrix_multiply(translationMatrix, rotationMatrix);
 	
 	
 	// get the drawable means view
@@ -659,9 +692,14 @@ int main(int argc, const char* argv[])
 	
 	[metalRenderCommandEncoder setVertexBuffer : metalBuffer_position offset : 0 atIndex : 0];
 	
+	// set color buffer 
+	
+	[metalRenderCommandEncoder setVertexBuffer : metalBuffer_color offset : 0 atIndex : 1];
+	
+	
 	// set MVPUniform buffer
 	
-	[metalRenderCommandEncoder setVertexBuffer : metalBuffer_mvpUniform offset : 0 atIndex : 1];
+	[metalRenderCommandEncoder setVertexBuffer : metalBuffer_mvpUniform offset : 0 atIndex : 2];
 	
 	// draw the geometry
 	
@@ -685,23 +723,7 @@ int main(int argc, const char* argv[])
 	
 	[metalCommandBuffer commit];
 
-	// update
-	
-	[self update];
 
-}
-
-
--(void)update
-{
-	// code
-	
-	angle = angle + 0.03f;
-	
-	if (angle >= (2.0f * M_PI))
-	{
-		angle = angle - (2.0f * M_PI);
-	}
 }
 
 -(BOOL)acceptsFirstResponder
@@ -757,6 +779,12 @@ int main(int argc, const char* argv[])
 	{
 		[metalBuffer_mvpUniform release];
 		metalBuffer_mvpUniform = nil;
+	}
+	
+	if (metalBuffer_color)
+	{
+		[metalBuffer_color release];
+		metalBuffer_color = nil;
 	}
 	
 	
