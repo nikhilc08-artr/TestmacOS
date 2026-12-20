@@ -48,25 +48,21 @@ jobs:
           mkdir -p VK.app/Contents/Frameworks
           mkdir -p VK.app/Contents/Resources/vulkan/icd.d
 
-          # Copy Vulkan loader dylibs into VK.app/Contents/Frameworks
           cp -R "$VULKAN_SDK/lib/libvulkan"*.dylib VK.app/Contents/Frameworks/
 
-          # Find and copy libMoltenVK.dylib (handles SDK 1.4+ directory layout)
           MVK_DYLIB=$(find "$VULKAN_SDK_ROOT" -name "libMoltenVK.dylib" | grep -i "macos" | head -n 1)
           if [ -z "$MVK_DYLIB" ]; then
             MVK_DYLIB=$(find "$VULKAN_SDK_ROOT" -name "libMoltenVK.dylib" | head -n 1)
           fi
           cp -L "$MVK_DYLIB" VK.app/Contents/Frameworks/libMoltenVK.dylib
 
-          # Copy and configure MoltenVK ICD manifest so Vulkan finds libMoltenVK.dylib inside the bundle
           ICD_JSON=$(find "$VULKAN_SDK_ROOT" -name "MoltenVK_icd.json" | head -n 1)
           cp "$ICD_JSON" VK.app/Contents/Resources/vulkan/icd.d/MoltenVK_icd.json
           sed -i '' 's|"library_path": *"[^"]*"|"library_path": "../../../Frameworks/libMoltenVK.dylib"|g' \
             VK.app/Contents/Resources/vulkan/icd.d/MoltenVK_icd.json
 
-       - name: Compile VK.mm
+      - name: Compile VK.mm
         run: |
-          # Locate MoltenVK include directory in SDK 1.4+
           MVK_INC_DIR=$(find "$VULKAN_SDK_ROOT" -name "mvk_vulkan.h" | head -n 1 | xargs dirname | xargs dirname)
           echo "Found MoltenVK include path: $MVK_INC_DIR"
 
@@ -83,23 +79,13 @@ jobs:
             -lvulkan \
             -o VK.app/Contents/MacOS/VK
 
-
       - name: Run VK.app and Capture Screenshot
         run: |
-          # Copy any .spv shaders next to the working directory if present
           cp 02-macOSVulkan/*.spv . 2>/dev/null || true
-
-          # Launch the app in the background
           ./VK.app/Contents/MacOS/VK &
           APP_PID=$!
-
-          # Wait 4 seconds for the window and Vulkan swapchain to render
           sleep 4
-
-          # Capture the screen to output.png
           screencapture -x output.png
-
-          # Close the app cleanly
           kill $APP_PID || true
 
       - name: Upload Built App & Screenshot
@@ -109,6 +95,3 @@ jobs:
           path: |
             VK.app
             output.png
-            
-            
-            
