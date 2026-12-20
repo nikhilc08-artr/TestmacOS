@@ -550,7 +550,7 @@ int main(int argc, const char* argv[])
 	
 	// set clearColor
 	
-	metalClearColor = MTLClearColorMake(0.0, 0.0, 1.0, 1.0);
+	metalClearColor = MTLClearColorMake(0.0, 0.0, 0.0, 1.0);
 	
 	
     
