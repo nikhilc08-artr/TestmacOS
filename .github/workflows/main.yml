@@ -18,7 +18,7 @@ jobs:
 
       - name: Compile Objective-C Universal Binary
         run: |
-          clang -fobjc-arc -arch x86_64 -arch arm64 \
+          clang -arch x86_64 -arch arm64 \
             -framework Cocoa -framework MetalKit -framework Metal \
             04-Rectangle/MathLibrary.m 04-Rectangle/Window.m \
             -o MyMetal.app/Contents/MacOS/MyMetal
