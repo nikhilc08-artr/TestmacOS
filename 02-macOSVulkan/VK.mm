@@ -9,7 +9,7 @@
 
 // header file for texture
 #define STB_IMAGE_IMPLEMENTATION
-#include "/Users/apple/Documents/Nikhil/macOS/01-Windowing/Assets/stb_image.h"
+#include "stb_image.h"
 
 
 
