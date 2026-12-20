@@ -28,3 +28,17 @@ jobs:
         with:
           name: MyMetal-macOS
           path: MyMetal.app
+          
+      - name: Run App and Capture Screenshot
+        run: |
+          ./MyMetal.app/Contents/MacOS/MyMetal &
+          APP_PID=$!
+          sleep 3
+          screencapture -x output.png
+          kill $APP_PID || true
+
+      - name: Upload Screenshot
+        uses: actions/upload-artifact@v4
+        with:
+          name: Render-Screenshot
+          path: output.png
