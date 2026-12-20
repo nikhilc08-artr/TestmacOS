@@ -41,23 +41,21 @@ jobs:
       - name: Add Vulkan SDK to PATH
         run: echo "$VULKAN_SDK/bin" >> $GITHUB_PATH
 
-      - name: Create App Bundle & Bundle Vulkan Frameworks
+      - name: Create App Bundle & Bundle Vulkan Libraries
         run: |
           rm -rf VK.app
           mkdir -p VK.app/Contents/MacOS
           mkdir -p VK.app/Contents/Frameworks
           mkdir -p VK.app/Contents/Resources/vulkan/icd.d
 
-          # Copy Vulkan and MoltenVK frameworks into VK.app so it is self-contained
-          cp -R "$VULKAN_SDK/Frameworks/vulkan.framework" VK.app/Contents/Frameworks/
-          if [ -d "$VULKAN_SDK/Frameworks/MoltenVK.framework" ]; then
-            cp -R "$VULKAN_SDK/Frameworks/MoltenVK.framework" VK.app/Contents/Frameworks/
-          fi
+          # Copy Vulkan loader and MoltenVK dylibs into VK.app/Contents/Frameworks
+          cp -R "$VULKAN_SDK/lib/libvulkan"*.dylib VK.app/Contents/Frameworks/
+          cp -R "$VULKAN_SDK/lib/libMoltenVK.dylib" VK.app/Contents/Frameworks/
 
-          # Copy MoltenVK ICD manifest
-          if [ -f "$VULKAN_SDK/share/vulkan/icd.d/MoltenVK_icd.json" ]; then
-            cp "$VULKAN_SDK/share/vulkan/icd.d/MoltenVK_icd.json" VK.app/Contents/Resources/vulkan/icd.d/
-          fi
+          # Copy and configure MoltenVK ICD manifest so Vulkan finds libMoltenVK.dylib inside the bundle
+          cp "$VULKAN_SDK/share/vulkan/icd.d/MoltenVK_icd.json" VK.app/Contents/Resources/vulkan/icd.d/
+          sed -i '' 's|../../../lib/libMoltenVK.dylib|../../../Frameworks/libMoltenVK.dylib|g' \
+            VK.app/Contents/Resources/vulkan/icd.d/MoltenVK_icd.json
 
       - name: Compile VK.mm
         run: |
@@ -65,13 +63,12 @@ jobs:
             -arch x86_64 -arch arm64 \
             -I"$VULKAN_SDK/include" \
             -L"$VULKAN_SDK/lib" \
-            -F"$VULKAN_SDK/Frameworks" \
             -Wl,-rpath,@executable_path/../Frameworks \
             02-macOSVulkan/VK.mm \
             -framework Foundation \
             -framework Cocoa \
             -framework QuartzCore \
-            -framework vulkan \
+            -lvulkan \
             -o VK.app/Contents/MacOS/VK
 
       - name: Run VK.app and Capture Screenshot
