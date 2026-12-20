@@ -637,8 +637,8 @@ int main(int argc, const char* argv[])
 	
 	// translation vector
 	
-	vector_float3 translation_vector_triangle = {-1.5f, 0.0f, -3.0f};
-	vector_float3 translation_vector_rectangle = {1.5f, 0.0f, -3.0f};
+	vector_float3 translation_vector_triangle = {-1.5f, 0.0f, -5.0f};
+	vector_float3 translation_vector_rectangle = {1.5f, 0.0f, -5.0f};
 	
 	
 	
