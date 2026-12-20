@@ -202,6 +202,8 @@ int main(int argc, const char* argv[])
 	id<MTLBuffer> metalBuffer_position;
 	
 	id<MTLBuffer> metalBuffer_mvpUniform;
+	
+	float angle;
 
 }
 
@@ -592,8 +594,13 @@ int main(int argc, const char* argv[])
 	
 	// do the translation
 	
-	modelViewMatrix = translation(translation_vector);
+	matrix_float4x4 translationMatrix = translation(translation_vector);
 	
+	vector_float3 rotation_vector = {0.0f, 1.0f, 0.0f};		// y rotation
+	
+	matrix_float4x4 rotationMatrix = rotation(angle, rotation_vector);
+
+	modelViewMatrix = matrix_multiply(translationMatrix, rotationMatrix);
 	
 	
 	// get the drawable means view
@@ -635,7 +642,7 @@ int main(int argc, const char* argv[])
 	[metalRenderCommandEncoder setRenderPipelineState : metalRenderPipelineState];
 	
 	// set triangle winding order
-	[metalRenderCommandEncoder setFrontFacingWinding : MTLWindingCounterClockwise]; 
+    [metalRenderCommandEncoder setFrontFacingWinding : MTLWindingCounterClockwise];
 	
 	// tranformations
 	
@@ -678,7 +685,23 @@ int main(int argc, const char* argv[])
 	
 	[metalCommandBuffer commit];
 
+	// update
+	
+	[self update];
 
+}
+
+
+-(void)update
+{
+	// code
+	
+	angle = angle + 0.03f;
+	
+	if (angle >= (2.0f * M_PI))
+	{
+		angle = angle - (2.0f * M_PI);
+	}
 }
 
 -(BOOL)acceptsFirstResponder
