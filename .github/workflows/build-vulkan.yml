@@ -48,13 +48,20 @@ jobs:
           mkdir -p VK.app/Contents/Frameworks
           mkdir -p VK.app/Contents/Resources/vulkan/icd.d
 
-          # Copy Vulkan loader and MoltenVK dylibs into VK.app/Contents/Frameworks
+          # Copy Vulkan loader dylibs into VK.app/Contents/Frameworks
           cp -R "$VULKAN_SDK/lib/libvulkan"*.dylib VK.app/Contents/Frameworks/
-          cp -R "$VULKAN_SDK/lib/libMoltenVK.dylib" VK.app/Contents/Frameworks/
+
+          # Find and copy libMoltenVK.dylib (handles SDK 1.4+ directory layout)
+          MVK_DYLIB=$(find "$VULKAN_SDK_ROOT" -name "libMoltenVK.dylib" | grep -i "macos" | head -n 1)
+          if [ -z "$MVK_DYLIB" ]; then
+            MVK_DYLIB=$(find "$VULKAN_SDK_ROOT" -name "libMoltenVK.dylib" | head -n 1)
+          fi
+          cp -L "$MVK_DYLIB" VK.app/Contents/Frameworks/libMoltenVK.dylib
 
           # Copy and configure MoltenVK ICD manifest so Vulkan finds libMoltenVK.dylib inside the bundle
-          cp "$VULKAN_SDK/share/vulkan/icd.d/MoltenVK_icd.json" VK.app/Contents/Resources/vulkan/icd.d/
-          sed -i '' 's|../../../lib/libMoltenVK.dylib|../../../Frameworks/libMoltenVK.dylib|g' \
+          ICD_JSON=$(find "$VULKAN_SDK_ROOT" -name "MoltenVK_icd.json" | head -n 1)
+          cp "$ICD_JSON" VK.app/Contents/Resources/vulkan/icd.d/MoltenVK_icd.json
+          sed -i '' 's|"library_path": *"[^"]*"|"library_path": "../../../Frameworks/libMoltenVK.dylib"|g' \
             VK.app/Contents/Resources/vulkan/icd.d/MoltenVK_icd.json
 
       - name: Compile VK.mm
