@@ -16,18 +16,11 @@ jobs:
       - name: Create App Bundle Structure
         run: mkdir -p MyMetal.app/Contents/MacOS MyMetal.app/Contents/Resources
 
-      - name: Compile Metal Shaders (If you have .metal files)
-        run: |
-          if ls *.metal 1> /dev/null 2>&1; then
-            xcrun -sdk macosx metal -c *.metal -o Shaders.air
-            xcrun -sdk macosx metallib Shaders.air -o MyMetal.app/Contents/Resources/default.metallib
-          fi
-
       - name: Compile Objective-C Universal Binary
         run: |
           clang -fobjc-arc -arch x86_64 -arch arm64 \
             -framework Cocoa -framework MetalKit -framework Metal \
-            MathLibrary.m Window.m \
+            04-Rectangle/MathLibrary.m 04-Rectangle/Window.m \
             -o MyMetal.app/Contents/MacOS/MyMetal
 
       - name: Upload Built App
