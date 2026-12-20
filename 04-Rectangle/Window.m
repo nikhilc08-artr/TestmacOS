@@ -590,7 +590,7 @@ int main(int argc, const char* argv[])
 	
 	// translation vector
 	
-	vector_float3 translation_vector = {0.0f, 0.0f, -3.0f};
+	vector_float3 translation_vector = {0.0f, 0.0f, -5.0f};
 	
 	// do the translation
 	
