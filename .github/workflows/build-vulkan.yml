@@ -28,14 +28,17 @@ jobs:
       - name: Download & Install LunarG Vulkan SDK
         if: steps.cache-vulkan.outputs.cache-hit != 'true'
         run: |
-          curl -fL -o vulkan_sdk.zip "https://lunarg.com{VULKAN_SDK_VERSION}/mac/vulkan_sdk.zip?Human=true"
+          curl -fL -o vulkan_sdk.zip "https://lunarg.com"
           unzip -q vulkan_sdk.zip
-          ./vulkansdk-macOS-${VULKAN_SDK_VERSION}.app/Contents/MacOS/vulkansdk-macOS-${VULKAN_SDK_VERSION} \
+          INSTALLER_APP=$(find . -maxdepth 1 -name "vulkansdk-macOS-*.app" | head -n 1)
+          INSTALLER_BIN=$(find "$INSTALLER_APP/Contents/MacOS" -maxdepth 1 -type f | head -n 1)
+          "$INSTALLER_BIN" \
             --root "$VULKAN_SDK_ROOT" \
             --accept-licenses \
             --default-answer \
             --confirm-command install
-          rm -rf vulkan_sdk.zip vulkansdk-macOS-${VULKAN_SDK_VERSION}.app
+          rm -rf vulkan_sdk.zip "$INSTALLER_APP"
+
 
 
       - name: Add Vulkan SDK to PATH
