@@ -54,6 +54,7 @@ jobs:
       - name: Run VK.app and Capture Screenshot
         run: |
           # Launch the app in the background
+          cp 02-macOSVulkan/*.spv . || true
           ./VK.app/Contents/MacOS/VK &
           APP_PID=$!
 
