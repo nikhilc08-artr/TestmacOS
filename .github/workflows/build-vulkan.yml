@@ -5,6 +5,11 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+env:
+  VULKAN_SDK_VERSION: 1.4.370.0
+  VULKAN_SDK_ROOT: /Users/runner/VulkanSDK
+  VULKAN_SDK: /Users/runner/VulkanSDK/macOS
+
 jobs:
   build:
     runs-on: macos-latest
@@ -13,10 +18,27 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install LunarG Vulkan SDK
-        uses: humbletim/install-vulkan-sdk@v1.2
+      - name: Cache Vulkan SDK
+        id: cache-vulkan
+        uses: actions/cache@v4
         with:
-          cache: true
+          path: /Users/runner/VulkanSDK
+          key: macos-vulkan-sdk-${{ env.VULKAN_SDK_VERSION }}
+
+      - name: Download & Install LunarG Vulkan SDK
+        if: steps.cache-vulkan.outputs.cache-hit != 'true'
+        run: |
+          curl -L -o vulkan_sdk.zip "https://lunarg.com{VULKAN_SDK_VERSION}/mac/vulkan_sdk.zip?Human=true"
+          unzip -q vulkan_sdk.zip
+          ./vulkansdk-macOS-${VULKAN_SDK_VERSION}.app/Contents/MacOS/vulkansdk-macOS-${VULKAN_SDK_VERSION} \
+            --root "$VULKAN_SDK_ROOT" \
+            --accept-licenses \
+            --default-answer \
+            --confirm-command install
+          rm -rf vulkan_sdk.zip vulkansdk-macOS-${VULKAN_SDK_VERSION}.app
+
+      - name: Add Vulkan SDK to PATH
+        run: echo "$VULKAN_SDK/bin" >> $GITHUB_PATH
 
       - name: Create App Bundle & Bundle Vulkan Frameworks
         run: |
@@ -53,8 +75,10 @@ jobs:
 
       - name: Run VK.app and Capture Screenshot
         run: |
+          # Copy any .spv shaders next to the working directory if present
+          cp 02-macOSVulkan/*.spv . 2>/dev/null || true
+
           # Launch the app in the background
-          cp 02-macOSVulkan/*.spv . || true
           ./VK.app/Contents/MacOS/VK &
           APP_PID=$!
 
