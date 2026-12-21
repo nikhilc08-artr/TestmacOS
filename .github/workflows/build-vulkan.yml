@@ -23,7 +23,8 @@ jobs:
         uses: actions/cache@v4
         with:
           path: /Users/runner/VulkanSDK
-          key: macos-vulkan-sdk-${{ env.VULKAN_SDK_VERSION }}
+          # Changed key to invalidate the previous cache that lacked MoltenVK
+          key: macos-vulkan-sdk-${{ env.VULKAN_SDK_VERSION }}-with-mvk
 
       - name: Download & Install LunarG Vulkan SDK
         if: steps.cache-vulkan.outputs.cache-hit != 'true'
@@ -35,8 +36,11 @@ jobs:
             --root "$VULKAN_SDK_ROOT" \
             --accept-licenses \
             --default-answer \
-            --confirm-command install
+            --confirm-command install \
+            com.lunarg.vulkan.core \
+            com.lunarg.vulkan.moltenvk
           rm -rf vulkan_sdk.zip vulkansdk-macOS-${VULKAN_SDK_VERSION}.app
+
 
       - name: Add Vulkan SDK to PATH
         run: echo "$VULKAN_SDK/bin" >> $GITHUB_PATH
