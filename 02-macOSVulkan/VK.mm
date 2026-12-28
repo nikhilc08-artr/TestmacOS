@@ -25,6 +25,10 @@
 // #define VK_ENABLE_BETA_EXTENSIONS 
 // --------------------------------nikhil-----------------------------------------
 
+
+
+
+
 // the macro to allow vulkan header to be usable for macOS is VK_USE_PLATFORM_MACOS_MVK. Dont redefine this as it is already define in mvk_vulkan.h. And that is why its declarations before include of vulkan\vulkan.h header file
 #include <vulkan/vulkan.h>
 
