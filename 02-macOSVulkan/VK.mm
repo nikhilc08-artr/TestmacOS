@@ -22,7 +22,7 @@
 
 // ---------------------------------nikhil ---------------------------------------
 // VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME is defined in the Vulkan beta header. You must define VK_ENABLE_BETA_EXTENSIONS before including vulkan.h
-// #define VK_ENABLE_BETA_EXTENSIONS 
+#define VK_ENABLE_BETA_EXTENSIONS 
 // --------------------------------nikhil-----------------------------------------
 
 
