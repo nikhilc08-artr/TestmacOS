@@ -32,6 +32,16 @@
 // the macro to allow vulkan header to be usable for macOS is VK_USE_PLATFORM_MACOS_MVK. Dont redefine this as it is already define in mvk_vulkan.h. And that is why its declarations before include of vulkan\vulkan.h header file
 #include <vulkan/vulkan.h>
 
+// --------------------------------nikhil-----------------------------------------
+
+
+#ifndef VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME
+#define VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME "VK_KHR_portability_subset"
+#endif
+
+// --------------------------------nikhil-----------------------------------------
+
+
 // glm related macros and header files
 #define GLM_FORCE_RADINS
 #define GLM_FORCE_DEPTH_ZERO_TO_ONE
